@@ -98,7 +98,7 @@ STRINGS: dict[str, dict[str, str]] = {
         "timeline.stat.alerts": "Alerts",
         "timeline.stat.top": "Heaviest app",
         "timeline.at": "at {when}",
-        "timeline.spikes": "{count} spikes",
+        "timeline.spikes": "spikes: {count}",
         "timeline.top_note": "{cpu} CPU on average",
         "timeline.chart": "The whole computer",
         "timeline.alert": "alert",
