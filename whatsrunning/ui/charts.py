@@ -137,6 +137,12 @@ class LineChart(QWidget):
                 y = plot.bottom() - max(0.0, min(1.0, value / top)) * plot.height()
                 points.append(QPointF(self._x(ts, plot), y))
             for path in _path(points):
+                if path.elementCount() == 1:   # a lone value (e.g. the first minute of history): a dot
+                    point = path.elementAt(0)
+                    painter.setPen(Qt.NoPen)
+                    painter.setBrush(QColor(series.color))
+                    painter.drawEllipse(QPointF(point.x, point.y), 3.5, 3.5)
+                    continue
                 if series.fill and path.elementCount() > 1:
                     area = QPainterPath(path)
                     last = path.elementAt(path.elementCount() - 1)

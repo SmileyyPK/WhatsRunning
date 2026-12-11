@@ -258,7 +258,7 @@ class DetailPanel(GlassPanel):
 
     def __init__(self, parent: Optional[QWidget] = None) -> None:
         super().__init__(parent, radius=18)
-        self.setFixedWidth(300)
+        self.setFixedWidth(280)
         layout = QVBoxLayout(self)
         layout.setContentsMargins(18, 16, 18, 16)
         layout.setSpacing(8)
@@ -371,10 +371,11 @@ class ProcessesPage(QWidget):
     def _setup_header(self) -> None:
         header = self.table.horizontalHeader()
         header.setSectionResizeMode(QHeaderView.Interactive)
-        header.setStretchLastSection(True)   # the user column takes what is left; the name keeps its width
+        header.setStretchLastSection(False)
         header.setMinimumSectionSize(48)
-        widths = {"name": 220, "cpu": 78, "memory": 88, "gpu": 66, "vram": 84, "disk": 92, "pid": 64,
-                  "count": 86}
+        header.setSectionResizeMode(0, QHeaderView.Stretch)   # the name takes what the numbers leave
+        widths = {"cpu": 70, "memory": 84, "gpu": 60, "vram": 80, "disk": 86, "pid": 60, "user": 84,
+                  "count": 80}
         for i, column in enumerate(self.model.columns):
             if column in widths:
                 self.table.setColumnWidth(i, widths[column])

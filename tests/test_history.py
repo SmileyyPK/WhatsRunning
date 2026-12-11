@@ -129,3 +129,12 @@ class ExportTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class RecordedMinutesTest(unittest.TestCase):
+    def test_bucket_average_uses_recorded_minutes_only(self):
+        history = filled_history(2)   # 2 recorded minutes (plus the closing one) inside a 10-minute bucket
+        points = history.app_history("Editor", T0, T0 + 600, 600)
+        self.assertAlmostEqual(points[0][1], 60, delta=1)
+        series = history.app_series(["Editor"], T0, T0 + 600, 600)
+        self.assertAlmostEqual(series["Editor"][T0], 60, delta=1)

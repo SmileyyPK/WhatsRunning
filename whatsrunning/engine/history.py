@@ -186,7 +186,7 @@ class History:
         """CPU of these apps per bucket: {app: {bucket start: average CPU %}} (missing minutes count as 0)."""
         if not apps:
             return {}
-        per_bucket = max(1.0, step / 60)
+        recorded = self._recorded_minutes(start, end, step)
         with self._lock:
             rows = self._db.execute(
                 f"""SELECT app, CAST(ts / ? AS INTEGER) * ?, SUM(cpu) FROM apps
@@ -194,8 +194,17 @@ class History:
                 (step, step, start, end, *apps)).fetchall()
         result: dict[str, dict[int, float]] = {app: {} for app in apps}
         for app, bucket, cpu in rows:
-            result[app][int(bucket)] = cpu / per_bucket
+            result[app][int(bucket)] = cpu / recorded.get(int(bucket), 1)
         return result
+
+    def _recorded_minutes(self, start: float, end: float, step: int) -> dict[int, int]:
+        """Bucket start -> minutes WhatsRunning recorded in it. Averages divide by these, so a bucket with only
+        two recorded minutes is not diluted by the eight minutes the app was not running."""
+        with self._lock:
+            rows = self._db.execute(
+                """SELECT CAST(ts / ? AS INTEGER) * ?, COUNT(DISTINCT ts) FROM apps
+                   WHERE ts >= ? AND ts < ? GROUP BY 1""", (step, step, start, end)).fetchall()
+        return {int(bucket): max(1, int(count)) for bucket, count in rows}
 
     def busiest_at(self, start: float, end: float, limit: int = 3) -> list[tuple[str, float, float]]:
         """The apps that used the most CPU in a short period (for the timeline tooltip)."""
@@ -203,13 +212,14 @@ class History:
 
     def app_history(self, app: str, start: float, end: float, step: int) -> list[tuple[int, float, float, float]]:
         """One app over time: (bucket start, CPU %, memory bytes, GPU %)."""
-        per_bucket = max(1.0, step / 60)
+        recorded = self._recorded_minutes(start, end, step)
         with self._lock:
             rows = self._db.execute(
                 """SELECT CAST(ts / ? AS INTEGER) * ?, SUM(cpu), AVG(memory), SUM(gpu) FROM apps
                    WHERE app = ? AND ts >= ? AND ts < ? GROUP BY 1 ORDER BY 1""",
                 (step, step, app, start, end)).fetchall()
-        return [(int(b), cpu / per_bucket, memory or 0.0, gpu / per_bucket) for b, cpu, memory, gpu in rows]
+        return [(int(b), cpu / recorded.get(int(b), 1), memory or 0.0, gpu / recorded.get(int(b), 1))
+                for b, cpu, memory, gpu in rows]
 
     def app_rows(self, start: float, end: float) -> list[AppRow]:
         with self._lock:
