@@ -95,7 +95,9 @@ class HistoryTest(unittest.TestCase):
             history = History(path)
             history.add_event("alert", "X", 1)
             history.close()
-            self.assertEqual(len(History(path).events()), 1)
+            reopened = History(path)
+            self.assertEqual(len(reopened.events()), 1)
+            reopened.close()   # Windows cannot delete an open database file
 
 
 class ExportTest(unittest.TestCase):
