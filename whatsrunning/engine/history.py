@@ -169,10 +169,14 @@ class History:
         return [Point(*row) for row in rows]
 
     def top_apps(self, start: float, end: float, limit: int = 8, by: str = "cpu") -> list[tuple[str, float, float]]:
-        """Apps that used the most in this period: (app, average CPU %, average memory bytes)."""
+        """Apps that used the most in this period: (app, average CPU %, average memory bytes).
+
+        Averages are over the recorded minutes (when WhatsRunning was running), not the whole period."""
         order = {"cpu": "SUM(cpu)", "memory": "SUM(memory)", "gpu": "SUM(gpu)", "disk": "SUM(disk)"}[by]
-        minutes = max(1.0, (end - start) / 60)
         with self._lock:
+            recorded = self._db.execute("SELECT COUNT(DISTINCT ts) FROM apps WHERE ts >= ? AND ts < ?",
+                                        (start, end)).fetchone()[0]
+            minutes = max(1.0, float(recorded or 0))
             rows = self._db.execute(
                 f"""SELECT app, SUM(cpu), SUM(memory) FROM apps WHERE ts >= ? AND ts < ?
                     GROUP BY app ORDER BY {order} DESC LIMIT ?""", (start, end, limit)).fetchall()
