@@ -39,6 +39,8 @@ if os.environ.get("SMOKE_TEST"):  # CI: does the packaged app have its modules, 
     icon = os.path.join(os.path.dirname(theme.__file__), "assets", "icon.png")
     if not os.path.exists(icon):
         sys.exit("icon missing")
+    if not os.path.exists(theme.CHEVRON):
+        sys.exit("combo box arrow missing")
     window = MainWindow(live, history, icon, lambda: None, lambda: None)
     live.add(Snapshot(sample, found))
     window.show_section("processes")

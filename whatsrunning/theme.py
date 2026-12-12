@@ -11,6 +11,7 @@ from PySide6.QtCore import Qt
 from PySide6.QtGui import QColor, QFont, QFontDatabase, QGuiApplication
 
 ASSETS = Path(__file__).resolve().parent / "assets"
+CHEVRON = (ASSETS / "chevron.svg").as_posix()
 
 BG = "#070708"
 PANEL = "#101012"
@@ -142,8 +143,7 @@ def stylesheet() -> str:
     QComboBox:hover, QSpinBox:hover, QDoubleSpinBox:hover {{ border-color: rgba(255, 255, 255, 0.18); }}
     QComboBox:focus, QSpinBox:focus, QDoubleSpinBox:focus {{ border-color: {RED}; }}
     QComboBox::drop-down {{ border: none; width: 18px; }}
-    QComboBox::down-arrow {{ image: none; width: 0; height: 0; border-left: 4px solid transparent;
-        border-right: 4px solid transparent; border-top: 5px solid {MUTED}; margin-right: 6px; }}
+    QComboBox::down-arrow {{ image: url("{CHEVRON}"); width: 10px; height: 6px; margin-right: 8px; }}
     QComboBox QAbstractItemView {{ background: {PANEL}; color: {TEXT}; border: 1px solid {LINE}; padding: 4px;
         selection-background-color: {RED_SOFT}; outline: none; }}
     QSpinBox::up-button, QSpinBox::down-button, QDoubleSpinBox::up-button, QDoubleSpinBox::down-button {{
