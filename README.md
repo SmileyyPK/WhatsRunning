@@ -168,6 +168,10 @@ within a minute. Apps get two minutes to settle after they start.
 
 Notifications appear as system notifications (at most one every 8 seconds, with *and N more*).
 
+<p align="center">
+  <img src="docs/alerts.jpg" width="860" alt="Alerts: rules and the event log">
+</p>
+
 ## Reports (CSV and JSON)
 
 **Timeline → Export JSON / Export CSV** writes the period that is shown:
@@ -232,7 +236,7 @@ git clone https://github.com/SmileyyPK/WhatsRunning.git
 cd WhatsRunning
 python3 -m venv .venv && source .venv/bin/activate      # Windows: .venv\Scripts\activate
 pip install -r requirements-dev.txt
-python -m pytest                                        # 69 tests: engine, parsers for both systems, window
+python -m pytest                                        # 70 tests: engine, parsers for both systems, window
 python -m whatsrunning                                  # run it
 ```
 
