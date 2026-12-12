@@ -200,7 +200,7 @@ class MainWindow(QWidget):
         self.section = "overview"
         self.quit_on_close = False
         self.setWindowTitle("WhatsRunning")
-        self.setMinimumSize(1120, 780)
+        self.setMinimumSize(1240, 780)
         self.resize(1320, 840)
         self._root = QHBoxLayout(self)
         self._root.setContentsMargins(12, 12, 12, 12)

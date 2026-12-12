@@ -12,7 +12,7 @@ from typing import Any, Optional
 
 import psutil
 from PySide6.QtCore import QAbstractTableModel, QModelIndex, QRectF, QSortFilterProxyModel, Qt, QTimer, Signal
-from PySide6.QtGui import QColor, QFont, QPainter
+from PySide6.QtGui import QColor, QFont, QFontMetrics, QPainter
 from PySide6.QtWidgets import (QAbstractItemView, QHBoxLayout, QHeaderView, QLineEdit, QMenu, QMessageBox,
                                QStyledItemDelegate, QTableView, QVBoxLayout, QWidget)
 
@@ -374,11 +374,13 @@ class ProcessesPage(QWidget):
         header.setStretchLastSection(False)
         header.setMinimumSectionSize(48)
         header.setSectionResizeMode(0, QHeaderView.Stretch)   # the name takes what the numbers leave
-        widths = {"cpu": 70, "memory": 84, "gpu": 60, "vram": 80, "disk": 86, "pid": 60, "user": 84,
-                  "count": 80}
+        # Widths from the widest value each column shows, in the table's number font, so nothing is cut off.
+        metrics = QFontMetrics(theme.mono(12))
+        widest = {"cpu": "1000.0%", "memory": "999.9 MB", "gpu": "100.0%", "vram": "999.9 MB",
+                  "disk": "999.9 KB/s", "pid": "999999", "user": "smileyy", "count": "9999"}
         for i, column in enumerate(self.model.columns):
-            if column in widths:
-                self.table.setColumnWidth(i, widths[column])
+            if column in widest:
+                self.table.setColumnWidth(i, metrics.horizontalAdvance(widest[column]) + 28)
         self.table.sortByColumn(self.model.columns.index("cpu"), Qt.DescendingOrder)
 
     def set_mode(self, mode: str) -> None:
@@ -488,8 +490,11 @@ class ProcessesPage(QWidget):
             self.detail.day_note.setText(t("proc.day_empty"))
             return
         cpu = [self.live.proc_cpu(p[1]) for p in points]
+        # With less than a day recorded, the chart spans what there is (at least an hour), not a mostly empty day.
+        oldest = self.history.oldest() or now - 86400
+        start = min(now - 3600, max(now - 86400, oldest))
         self.detail.day_chart.set_data([Series(cpu, theme.CPU, fill=True)], [p[0] for p in points], None,
-                                       start=now - 86400, end=now)
+                                       start=start, end=now)
         peak = max(points, key=lambda p: p[1])
         self.detail.day_note.setText(t("proc.day_note", app=app, peak=fmt.percent(self.live.proc_cpu(peak[1])),
                                        when=fmt.clock(peak[0]), memory=fmt.size(max(p[2] for p in points))))
