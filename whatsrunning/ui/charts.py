@@ -63,6 +63,12 @@ def nice_max(value: float) -> float:
     return 10 * magnitude
 
 
+
+def _gap_limit(times: list[float]) -> Optional[float]:
+    """A pause longer than this between two points is a hole in the history, not a slope (3× the usual step)."""
+    steps = sorted(b - a for a, b in zip(times, times[1:]) if b > a)
+    return steps[len(steps) // 2] * 3 if len(steps) >= 3 else None
+
 class LineChart(QWidget):
     """Lines over time. With `axis` it draws time and value labels and shows a hover cross with values.
 
@@ -128,9 +134,14 @@ class LineChart(QWidget):
         top = self._top()
         if self.axis:
             self._paint_axis(painter, plot, top)
+        gap = _gap_limit(self.times)
         for series in self.series:
             points: list[Optional[QPointF]] = []
+            previous: Optional[float] = None
             for ts, value in zip(self.times, series.values):
+                if previous is not None and gap and ts - previous > gap:
+                    points.append(None)   # WhatsRunning was not recording here: break the line
+                previous = ts
                 if value is None:
                     points.append(None)
                     continue

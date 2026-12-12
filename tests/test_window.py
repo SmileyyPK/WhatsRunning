@@ -101,3 +101,9 @@ class WindowTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+def test_chart_breaks_the_line_where_history_has_a_hole():
+    from whatsrunning.ui.charts import _gap_limit
+    assert _gap_limit([0, 10, 20, 30, 100, 110]) == 30   # the 70 s pause is a hole
+    assert _gap_limit([0, 10]) is None                    # too few points to tell
