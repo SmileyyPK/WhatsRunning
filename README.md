@@ -79,6 +79,7 @@ default; Polish is one click away in Settings.
 | 📤 | **Reports** | Export the chosen period as one JSON file or four CSV files (computer, apps per minute, events, startup items). |
 | 🪶 | **Light on the computer** | One background thread; a sample of ~750 processes takes about 60 ms. Pages that are not visible are not redrawn. |
 | 🛑 | **Actions** | Show the program in Finder or Explorer, copy its path, end it (with a confirmation). |
+| 🔄 | **One-click updates** | When a new version is out, a banner offers **Update now**: the app downloads it, checks its SHA-256, replaces itself and opens again. |
 
 <p align="center">
   <img src="docs/timeline.jpg" width="860" alt="Timeline: the whole computer over an hour and the apps that loaded it">
@@ -278,6 +279,7 @@ whatsrunning/
 ├── app.py                single instance, tray / menu bar, notifications, update check, start options
 ├── hub.py                SmileyyHub contract (--settings, --language)
 ├── updates.py            update check against GitHub Releases
+├── selfupdate.py         one-click update: verified download, swap after quitting, restart
 ├── settings.py · i18n.py · theme.py · paths.py · autostart.py · fmt.py
 packaging/                PyInstaller build and smoke test
 tests/                    pytest (runs on macOS and Windows in GitHub Actions)
